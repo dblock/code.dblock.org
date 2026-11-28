@@ -11,6 +11,13 @@ So, I decided to build a custom SaaS called [Posebook](https://github.com/dblock
 
 ![Posebook logo]({{ site.url }}/images/posts/2026/2026-11-15-the-sunk-cost-fallacy-of-a-vibe-coded-custom-saas/posebook-logo.png)
 
+Here's what it does, in one minute.
+
+<video controls preload="metadata" width="700" style="display: block; margin-bottom: 1.5em;" poster="/images/posts/2026/2026-11-15-the-sunk-cost-fallacy-of-a-vibe-coded-custom-saas/posebook-promo.png">
+  <source src="/images/posts/2026/2026-11-15-the-sunk-cost-fallacy-of-a-vibe-coded-custom-saas/posebook-promo.mp4" type="video/mp4">
+  <track kind="captions" src="/images/posts/2026/2026-11-15-the-sunk-cost-fallacy-of-a-vibe-coded-custom-saas/posebook-promo.vtt" srclang="en" label="English">
+</video>
+
 ### The Plan
 
 The original idea was that models would register, choose a date, and get a reminder a week before posing. I chose Rails and MongoDB because I already use both, and started with one venue and one recurring program. The application now organizes venues, recurring programs, organizers, invitations, bookings, attendance, and public schedules. It is open source, and the [hosted instance](https://posebook.dblock.org/) serves Enoch's, but could work for your event, too.
