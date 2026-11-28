@@ -69,3 +69,5 @@ Even if I don't get a seat, I love people-watching. All those people of the many
 ## Update (2015)
 
 I no longer commute from Brighton, having moved back to Manhattan. That was mostly motivated by the need to be in a better school district.
+
+_In 2011, this post made the front page of [Hacker News](https://news.ycombinator.com/item?id=2597962), with 77 comments._

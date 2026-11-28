@@ -30,3 +30,5 @@ We high five each other and claim "Rails Win!" when someone finds a gem that sol
 This is all made possible by the fact that MongoDB documents don't need a schema and that mongoid has a very simple callback mechanism that can invoke your function when an object is created, modified or destroyed. If you want a skeleton for writing an extension, look at the [source code of Mongoid::Fulltext](https://github.com/artsy/mongoid_fulltext) – yes, the whole thing is 150 lines of code.
 
 What other useful mongoid gems do you know about?
+
+_In 2011, this post made the front page of [Hacker News](https://news.ycombinator.com/item?id=2597481)._

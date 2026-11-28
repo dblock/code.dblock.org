@@ -43,3 +43,5 @@ These aren't perfect and they stay pretty general, but they aren't canned bullsh
 Finally, as candidate, you should always reply to rejection emails, if only to acknowledge that you have received it and thanking the interviewing company for their time.
 
 Can we do better? How do _you_ reject candidates?
+
+_In 2015, this post made the front page of [Hacker News](https://news.ycombinator.com/item?id=9987544), with 47 comments._

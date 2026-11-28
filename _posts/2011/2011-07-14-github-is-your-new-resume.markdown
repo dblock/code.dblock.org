@@ -36,3 +36,5 @@ And it only gets better with time. Here's what I look for in a candidate's Githu
 4. Forking consistency. Usually developers fork projects to make changes in them. You can't see private repositories, but the kind of public projects forked often tell interesting stories about them. For example, [gib](https://github.com/gib/) clearly is forking and contributing to something related to his day-to-day job at art.sy – [backbone.js](https://github.com/documentcloud/backbone) or [jammit](https://github.com/documentcloud/jammit).
 
 So do yourself a favor and move to Github! Your open-source contributions will play in your favor.
+
+_In 2011, this post made the front page of [Hacker News](https://news.ycombinator.com/item?id=2763182), with 142 comments._

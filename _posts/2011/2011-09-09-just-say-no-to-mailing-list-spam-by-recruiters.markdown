@@ -19,3 +19,5 @@ We're on a technical mailing list that helps a community of engineers around an 
 3. The job posting must be related to MongoDB. Don't post Erlang or Scala jobs just because it's also "cool" technology. Don't post a PHP developer job because you happen to use MongoDB. The actual contents of the job above was rather appropriate, except for the two points above.
 
 Please note that I don't think recruiters are evil. They provide valuable services to both companies and candidates. But good recruiting takes hard work, time and social skills building relationships over a long period of time – something that justifies a 25% ticket from your year's salary upon hire. In contrast, what's the definition of sending an e-mail to 800 people because you have their e-mail address and think they are in your target demographic? Spam.
+
+_In 2011, this post was discussed on [Hacker News](https://news.ycombinator.com/item?id=2977773)._

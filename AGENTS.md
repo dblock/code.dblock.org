@@ -8,6 +8,10 @@ When drafting or editing blog posts, follow [VOICE.md](VOICE.md) so new posts ma
 
 Write a new draft post to `_posts/YYYY/YYYY-MM-DD-post-slug.markdown`, along with its images, downloads, and `.spellcheck.txt` additions, and leave all of it uncommitted, so dB can edit it before anything is committed. Don't commit or push a draft post until he asks. Still run the spelling, style, and link checks described below on the draft and report the results.
 
+## Hacker News Notes
+
+When a post was discussed on Hacker News, end it with one italic line giving the year of the Hacker News submission and linking to the discussion, for example `_In 2011, this post made the front page of [Hacker News](https://news.ycombinator.com/item?id=2763182), with 142 comments._`. Say "made the front page of" only for discussions with roughly 35 or more points and "was discussed on" otherwise, and mention the number of comments only when there are 25 or more. Find discussions and their points and comments with `rsrc hn search 'code.dblock.org' --limit 100` or the Algolia Hacker News API.
+
 ## Branches
 
 The live site is built from the `gh-pages` branch, not `master`. Work on `gh-pages` directly in the main checkout, and commit and push changes to `gh-pages`. Don't create topic branches, `git worktree` checkouts, or pull requests for this repository; this overrides any general instruction to use them.

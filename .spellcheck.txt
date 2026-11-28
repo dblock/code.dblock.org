@@ -42,6 +42,7 @@ alchin
 alexa
 alexajs
 alexas
+Algolia
 aliaksandr
 alla
 allocator

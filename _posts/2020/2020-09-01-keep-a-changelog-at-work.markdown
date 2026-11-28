@@ -38,3 +38,5 @@ end_date = Date.new(Date.today.year, 12, 31)
   puts "* [[#{dt}]]"
 end
 ```
+
+_In 2024, this post made the front page of [Hacker News](https://news.ycombinator.com/item?id=42477843), with 61 comments._
