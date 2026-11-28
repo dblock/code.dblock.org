@@ -11,6 +11,10 @@ I run a lot of Claude Code and GitHub Copilot CLI sessions in parallel, and both
 
 So I wrote [agent-baby-names](https://github.com/dblock/agent-baby-names), a plugin for both tools that names a session after its project, with an emoji. I type "let's add some emojis to our dotfiles" and get `🏠 dotfiles` in either tool. It's in [my marketplace](https://github.com/dblock/agent-marketplace).
 
+<video controls preload="metadata" width="700" style="display: block; margin-bottom: 1.5em;" poster="/images/posts/2026/2026-11-27-naming-claude-code-and-copilot-sessions-after-their-project/agents-are-people-too.png">
+  <source src="/images/posts/2026/2026-11-27-naming-claude-code-and-copilot-sessions-after-their-project/agents-are-people-too.mp4" type="video/mp4">
+</video>
+
 ```bash
 claude plugin marketplace add dblock/agent-marketplace
 claude plugin install agent-baby-names@dblock
