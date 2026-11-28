@@ -64,6 +64,8 @@ sudo pmset repeat wakeorpoweron MTWRFSU 04:55:00
 
 It turns out that macOS keeps exactly one repeating wake schedule, and `pmset repeat` replaces whatever was there. Other jobs need a daily wake, so the Mac wakes at 4:55 every day, and `launchd` runs a 3:00 sweep that the Mac slept through as soon as it wakes up.
 
+A wake only gets a job started. macOS goes back to sleep a few minutes later, even with a job running, and one night it dozed off for seven minutes in the middle of my MongoDB backup, which lost its database connection. The jobs that need to stay awake run under `caffeinate -i`, which holds off sleep until they exit.
+
 When a sweep fails, I want to know. I tried [terminal-notifier](https://github.com/julienXX/terminal-notifier), which can open the report when you click a notification, but on macOS 26 the Homebrew build is ad-hoc signed and never gets permission to post notifications. A failed sweep now shows a plain `osascript` alert instead. It stays on screen until I dismiss it, and its **Open** button opens the report.
 
 ### Project Management
