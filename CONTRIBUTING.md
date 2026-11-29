@@ -17,6 +17,7 @@
   - [Spell Checker](#spell-checker)
   - [Style Checker](#style-checker)
   - [Pre-Commit Hooks](#pre-commit-hooks)
+  - [Topics](#topics)
 - [Thank You](#thank-you)
 
 ## Contributing to code.dblock.org
@@ -70,6 +71,8 @@ bundle exec jekyll serve
 ```
 
 Navigate to http://localhost:4000 to see the blog.
+
+The site builds with Jekyll 4 and explicitly declared plugins in GitHub Actions, rather than GitHub Pages' bundled Jekyll runtime. Run `bundle exec jekyll build --profile` to measure build time. Stylesheets retain the LibSass-based converter 2.x; migrating the theme to Dart Sass is a separate change.
 
 ## Contribute Content
 
@@ -212,6 +215,12 @@ exec bundle exec rake precommit
 ```
 
 `bundle exec rake lint` runs prose and Ruby lint independently of spelling. The existing `bundle exec rake check` remains the full site build and link check. Node is not required.
+
+### Topics
+
+Tags remain curated in post front matter, but topic pages and counts are generated automatically on every build. Browse `/tags/` to search by topic name or description and sort alphabetically, by post count, or by latest post. Topic pages show dated posts and excerpts; `/tags.md` provides a Markdown index.
+
+Optional entries in `_data/topics.yml` define a topic's `title`, `description`, and `aliases`. For example, `open source` redirects to `open-source`, and both tags contribute to the same deduplicated post list. Existing tag paths are preserved, including names containing spaces. New tags work without registry entries or a minimum post count. No network calls or automatic classification occur during generation.
 
 ## Thank You
 
