@@ -703,6 +703,7 @@ hateoas
 hbr
 hdfs
 henney
+herdr
 heroku
 herokuapp
 herokuish
@@ -877,6 +878,7 @@ jwanagel
 jwasm
 kaminari
 kaminer
+karabiner
 katarinabatina
 kavalerov
 kbs
@@ -1644,6 +1646,7 @@ swissnex
 sxs
 sy
 sy's
+symlinked
 symlinks
 syncobjects
 syntaxes
