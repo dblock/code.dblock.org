@@ -7,7 +7,7 @@ tags: [ai, osx, open-source]
 
 I got 691 email notifications from [Renovate](https://docs.renovatebot.com/) and 740 from [Dependabot](https://github.com/dependabot) in 2026. Dependabot is great as it automatically PRs dependency updates for you, but it quickly gets too noisy and needs constant rebases. Renovate improves upon Dependabot by letting you group many dependency upgrades into a single PR. At some scale, the amount of attention these notifications require all day long is just too much, and I am not quite ready to roll out [auto-merge of Dependabot PRs](https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/automate-dependabot-with-actions). I wanted to group the work in ways that I can adjust and control across the hundreds of repos I'm involved with.
 
-My fix is boring. I use the macOS scheduler, `launchd`, and a LaunchAgent to run a [dependency update skill](https://github.com/dblock/dotfiles/blob/master/agents/skills/update-dependencies/SKILL.md) every other Saturday. Claude Code sweeps every project I'm actively working on and opens one PR per project with all the minor and patch updates already tested, stacks PRs on top for the major upgrades it can manage, and lists the rest.
+My fix is boring. I use the macOS scheduler, `launchd`, and a LaunchAgent to run a [dependency update skill](https://github.com/dblock/dotfiles/blob/master/agents/skills/update-dependencies/SKILL.md) every Saturday. Claude Code sweeps every project I'm actively working on and opens one PR per project with all the minor and patch updates already tested, stacks PRs on top for the major upgrades it can manage, and lists the rest.
 
 ### Implementation Details
 
@@ -37,12 +37,12 @@ The plist runs [update-dependencies.sh](https://github.com/dblock/dotfiles/blob/
 
 ```bash
 caffeinate -i claude -p "/update-dependencies Unattended scheduled run: nobody can answer questions. ..." \
-  --permission-mode auto --permission-prompts none --output-format json > "$json"
+  --model sonnet --max-budget-usd 50 --permission-mode auto --permission-prompts none --output-format json > "$json"
 ```
 
 Nothing about this worked on the first try.
 
-- `launchd` can't express "every other week", so the job runs every Saturday and the script exits on odd weeks. My first version used ISO week numbers, which would have gone three weeks without a sweep at New Year, because both week 53 and week 1 are odd. It now counts weeks since the Unix epoch.
+- I started with every other Saturday, but `launchd` can't express "every other week", so the script exited on odd weeks. My first version used ISO week numbers, which would have gone three weeks without a sweep at New Year, because both week 53 and week 1 are odd. After the first sweep covered only a fraction of the projects, I dropped the skip and the job now runs every Saturday.
 - A headless `claude -p` [waits for background subagents](https://code.claude.com/docs/en/headless) for only 10 idle minutes by default. A sweep starts one agent per project and takes hours, so the script raises `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` to 8 hours.
 - The docs reserve `bypassPermissions` for [isolated containers and VMs](https://code.claude.com/docs/en/permission-modes). Auto mode with `--permission-prompts none` approves routine actions with a classifier and denies the rest instead of waiting for me to click something at 3:00.
 - The first dry run died in `cd`, because my login shell loads `gvm`, which redefines `cd`, and it crashes under `set -u`. The script now calls `builtin cd`.
@@ -96,6 +96,19 @@ A dry run with `update-dependencies.sh --dry-run` discovers projects, locates th
 118 of the 125 have a checkout ...
 ```
 
-The first real sweep is on December 5, and could open one PR for each of up to 125 projects, plus stacked major upgrades. If the first run holds up, I'll add instructions to merge those PRs on green.
+The first real sweep ran on December 5, and it did not go as planned.
 
-I'll report back after December 5.
+### December 5
+
+It ran for 52 minutes, spawned 80 subagents, hit my 5h token limit and failed half the jobs because of concurrency. It also used the most expensive model with a 1M-token context window.
+
+Anthropic had just [gifted me](https://x.com/dblockdotorg/status/2128997608396144903) a free Claude Ultra for 6 months via the [Claude for OSS](https://claude.com/contact-sales/claude-for-oss) program, so I was defaulting to Fable 5.2.
+
+I made four changes to [update-dependencies.sh](https://github.com/dblock/dotfiles/blob/master/scripts/osx/update-dependencies.sh).
+
+- `--model sonnet` runs the sweep on a cheaper model.
+- `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` holds the context to 200K.
+- The prompt asks for at most 4 subagents at a time and at most 10 projects per run, most recently active first, with the rest listed as deferred.
+- `--max-budget-usd 50` stops the run at an estimated $50.
+
+Let's see what happens next week.

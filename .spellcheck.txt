@@ -62,6 +62,7 @@ anotherframework
 ansicolor
 ansicolorizer
 anthea
+anthropic
 aoberoi
 apache
 apeterrordactyl
