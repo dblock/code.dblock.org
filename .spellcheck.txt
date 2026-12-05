@@ -1264,6 +1264,7 @@ piantino
 pickachu
 pid
 pinecone
+pinggy
 pinterest
 pinvoke
 pitchcapping
@@ -1331,6 +1332,7 @@ pygments
 pymdown
 pymongo
 pyspelling
+pytest
 pytorch
 qa
 qcon
@@ -1560,6 +1562,7 @@ sourceforge
 souz
 spaeth
 spdx
+specbandit
 specialities
 specta
 spidey
