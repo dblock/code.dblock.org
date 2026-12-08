@@ -1939,6 +1939,7 @@ xsds
 xslt
 xss
 xterm
+xunit
 xun's
 xyz
 yaml
