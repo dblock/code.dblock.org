@@ -18,11 +18,12 @@ I've spent plenty of time maintaining release instructions, shell scripts, and G
 
 I wanted to treat a release workflow like the rest of the project: write it in code, customize it in code, and test the behavior that matters.
 
-This idea has become a family of libraries: [npm-package-release](https://github.com/dblock/npm-package-release), [ruby-gem-release](https://github.com/dblock/ruby-gem-release), and [rust-crate-release](https://github.com/dblock/rust-crate-release). Each brings the workflow into the language of the project it releases.
+This idea has become a family of libraries: [npm-package-release](https://github.com/dblock/npm-package-release), [ruby-gem-release](https://github.com/dblock/ruby-gem-release), [rust-crate-release](https://github.com/dblock/rust-crate-release), and [nuget-package-release](https://github.com/dblock/nuget-package-release). Each brings the workflow into the language of the project it releases.
 
-<a href="https://github.com/dblock/npm-package-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/npm-package-release.png" alt="npm-package-release logo" width="140"></a>
-<a href="https://github.com/dblock/ruby-gem-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/ruby-gem-release.png" alt="ruby-gem-release logo" width="140"></a>
-<a href="https://github.com/dblock/rust-crate-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/rust-crate-release.png" alt="rust-crate-release logo" width="140"></a>
+<a href="https://github.com/dblock/npm-package-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/npm-package-release.png" alt="npm-package-release logo" width="100" height="100"></a>
+<a href="https://github.com/dblock/ruby-gem-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/ruby-gem-release.png" alt="ruby-gem-release logo" width="100" height="100"></a>
+<a href="https://github.com/dblock/rust-crate-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/rust-crate-release.png" alt="rust-crate-release logo" width="100" height="100"></a>
+<a href="https://github.com/dblock/nuget-package-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/nuget-package-release.png" alt="nuget-package-release logo" width="100" height="100"></a>
 
 For example, a project's README on the default branch may describe features that haven't been released yet. [Grape's README](https://github.com/ruby-grape/grape#stable-release) identifies the upcoming version and links to the stable release so users don't confuse the two. After a release, I want the development README to say "You're reading the documentation for the next release, v1.2.3." The README at the release tag should identify the stable version instead.
 
@@ -162,6 +163,38 @@ assert!(String::from_utf8_lossy(&fixture.remote_file("master", readme)?)
     .contains("next release, v1.2.3."));
 ```
 
+### .NET
+
+With [nuget-package-release](https://github.com/dblock/nuget-package-release), point `runner` in `npr.json` at a console project that references the `NuGetPackageRelease` package and runs the release with its own hooks. The hook before `Next` sees the next development version:
+
+```csharp
+using System.Text.RegularExpressions;
+using NuGetPackageRelease;
+
+static void UpdateReadme(string root, string release, object version)
+{
+    var path = Path.Combine(root, "README.md");
+    var status = $"You're reading the documentation for the {release} release, v{version}.";
+    File.WriteAllText(path, Regex.Replace(File.ReadAllText(path), @"(?<=^## Release Status\r?\n\r?\n).*$", status, RegexOptions.Multiline));
+}
+
+static ReleaseHooks AddReadmeHooks(ReleaseHooks hooks) => hooks
+    .After(ReleaseStep.Prepare, context => UpdateReadme(context.Root, "stable", context.Version))
+    .Before(ReleaseStep.Next, context => UpdateReadme(context.Root, "next", context.NextVersion!));
+
+return NprCli.Run(args, Console.Out, Console.Error, new NprHost { Hooks = AddReadmeHooks(new ReleaseHooks()) });
+```
+
+Use the same `AddReadmeHooks` function with a [release test project](https://github.com/dblock/nuget-package-release/blob/v0.1.0/docs/testing.md) that has a simulated nuget.org and GitHub and a local Git remote. Here `project` contains the committed packages and README:
+
+```csharp
+var run = project.Run(AddReadmeHooks(new ReleaseHooks()), "release");
+
+Assert.Equal(0, run.ExitCode);
+Assert.Contains("stable release, v1.2.2.", project.RemoteFile("v1.2.2", "README.md"));
+Assert.Contains("next release, v1.2.3.", project.RemoteFile("master", "README.md"));
+```
+
 ## Less Code
 
 These libraries started as release code in individual projects. As I found myself solving the same release problems again, I extracted the common workflow into Ruby, JavaScript, and Rust libraries, then replaced the project-specific code with those shared implementations. These libraries now easily remove 2/3 of the custom release script code and add a ton of validation and release safety. See [eslint-plugin-markdown-preferences-paragraph#19](https://github.com/dblock/eslint-plugin-markdown-preferences-paragraph/pull/19), [eslint-plugin-prose-spellcheck#11](https://github.com/dblock/eslint-plugin-prose-spellcheck/pull/11), [Hashie#653](https://github.com/hashie/hashie/pull/653), and [danger-pr-comment#15](https://github.com/danger/danger-pr-comment/pull/15) for some diffs.
@@ -174,3 +207,5 @@ In addition to these projects using themselves to make their own releases, other
 - [eslint-plugin-markdown-preferences-paragraph](https://github.com/dblock/eslint-plugin-markdown-preferences-paragraph), [eslint-plugin-prose-spellcheck](https://github.com/dblock/eslint-plugin-prose-spellcheck), and [eslint-plugin-markdown-links-unlinked](https://github.com/dblock/eslint-plugin-markdown-links-unlinked) use npm-package-release.
 - [gmail-toggle](https://github.com/dblock/gmail-toggle/blob/master/.github/workflows/release.yml), a Chrome extension, uses npm-package-release to release a zip as a GitHub Release without publishing to npm.
 - [excalc-rs](https://github.com/dblock/excalc-rs/blob/master/.github/workflows/release.yml), [already-tested](https://github.com/dblock/already-tested/blob/master/.github/workflows/release.yml), and [fue-rs](https://github.com/dblock/fue-rs/blob/master/.github/workflows/release.yml) use rust-crate-release.
+- [nuget-package-release](https://github.com/dblock/nuget-package-release/blob/master/.github/workflows/publish.yml) releases itself, three NuGet packages with one tag, using nuget.org trusted publishing.
+- [frontrun-dotnet](https://github.com/dblock/frontrun-dotnet/blob/master/.github/workflows/publish.yml) is a demo project that publishes its NuGet package with nuget-package-release.
