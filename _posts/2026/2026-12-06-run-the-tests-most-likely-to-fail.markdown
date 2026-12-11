@@ -2,7 +2,7 @@
 layout: post
 title: Run the Tests Most Likely to Fail
 date: 2026-12-06
-tags: [ruby, javascript, dotnet, testing, github-actions]
+tags: [ruby, javascript, dotnet, java, testing, github-actions]
 ---
 
 Most test suites run in random order, and waste a lot of time running tests that are never going to fail. Ruby and JavaScript have several easy strategies and a set of libraries to improve this.
@@ -14,7 +14,7 @@ Most test suites run in random order, and waste a lot of time running tests that
 
 However, each of these only gets you part of the way. Failing fast pays off only when the failing test runs early, which isn't the case in random order. Rerunning failures doesn't know what you just changed. Selecting tests needs a separate step to build a map of files to tests, or follows imports, picks every test that loads a large file, and skips the tests that coverage can't see. Watchers guess from file names or imports.
 
-Introducing [Frontrun](https://github.com/dblock/frontrun-rb), which runs the tests most likely to fail first, based on the code you changed and the tests that failed last time. It's a Ruby gem for RSpec and Minitest, and a [JavaScript package](https://github.com/dblock/frontrun-js) for Vitest, Jest, and Mocha, and a [set of .NET packages](https://github.com/dblock/frontrun-dotnet) for xUnit v3, NUnit, and MSTest, and it drops into your existing workflows.
+Introducing [Frontrun](https://github.com/dblock/frontrun-rb), which runs the tests most likely to fail first, based on the code you changed and the tests that failed last time. It's a Ruby gem for RSpec and Minitest, and a [JavaScript package](https://github.com/dblock/frontrun-js) for Vitest, Jest, and Mocha, and a [set of .NET packages](https://github.com/dblock/frontrun-dotnet) for xUnit v3, NUnit, and MSTest, and a [Java library](https://github.com/dblock/frontrun-java) for JUnit Jupiter and TestNG, and it drops into your existing workflows.
 
 ![A terminal running the RSpec demo: after a one-line change, Frontrun runs the four tests that cover it first, and they fail first.](/images/posts/2026/2026-12-06-run-the-tests-most-likely-to-fail/demo.gif)
 
@@ -61,7 +61,18 @@ In .NET, add the package for your test framework, `Frontrun.Xunit`, `Frontrun.NU
 dotnet add package Frontrun.Xunit
 ```
 
-That's it. Keep running `rspec`, `vitest`, `jest`, `mocha`, or `dotnet test` as before. There's no separate step to build a coverage map, no command that picks the tests, and no service to sign up for. Each normal run records what the next one needs.
+In Java, add the adapter for your test framework as a test dependency, `frontrun-junit-jupiter` or `frontrun-testng`. It needs Java 17 or newer, and works with Maven and Gradle.
+
+```xml
+<dependency>
+  <groupId>org.dblock.frontrun</groupId>
+  <artifactId>frontrun-junit-jupiter</artifactId>
+  <version>0.1.0</version>
+  <scope>test</scope>
+</dependency>
+```
+
+That's it. Keep running `rspec`, `vitest`, `jest`, `mocha`, `dotnet test`, or `mvn test` as before. There's no separate step to build a coverage map, no command that picks the tests, and no service to sign up for. Each normal run records what the next one needs.
 
 ### What Runs First
 
@@ -86,6 +97,10 @@ frontrun: running 4 of 10 tests: 4 cover changed lines.
 Here's the same thing in Mocha.
 
 ![A terminal running the Mocha demo: after a one-line change, Frontrun runs only the four tests that cover it, then runs them first in a full run.](/images/posts/2026/2026-12-06-run-the-tests-most-likely-to-fail/demo-mocha.gif)
+
+And in Java, with JUnit Jupiter.
+
+![A terminal running the JUnit Jupiter demo: after a one-line change, Frontrun runs only the four tests that cover it, then runs them first in a full run.](/images/posts/2026/2026-12-06-run-the-tests-most-likely-to-fail/demo-java.gif)
 
 Vitest and Jest run test files in parallel workers, so there Frontrun orders and selects whole test files instead of single tests.
 
@@ -132,7 +147,7 @@ jobs:
 
 GitHub caches can't be overwritten, so every run saves under a new key, and `restore-keys` picks up the most recent one. The restore and save steps are separate so that `if: always()` keeps the data from a failed build.
 
-In JavaScript, cache `node_modules/.cache/frontrun` instead, restore it after `npm ci`, and run `npx vitest run --bail=1` with `FRONTRUN_ONLY: likely`, then `npx vitest run`. The [README](https://github.com/dblock/frontrun-js#github-actions) has the complete steps. In .NET, cache `**/obj/frontrun` and run `dotnet test` the same way, as described in the [GitHub Actions guide](https://github.com/dblock/frontrun-dotnet/blob/master/docs/github-actions.md).
+In JavaScript, cache `node_modules/.cache/frontrun` instead, restore it after `npm ci`, and run `npx vitest run --bail=1` with `FRONTRUN_ONLY: likely`, then `npx vitest run`. The [README](https://github.com/dblock/frontrun-js#github-actions) has the complete steps. In .NET, cache `**/obj/frontrun` and run `dotnet test` the same way, as described in the [GitHub Actions guide](https://github.com/dblock/frontrun-dotnet/blob/master/docs/github-actions.md). In Java, cache `target/frontrun`, or `build/frontrun` with Gradle, and run `mvn test` the same way, as described in the [continuous integration guide](https://github.com/dblock/frontrun-java/blob/master/docs/continuous-integration.md).
 
 A broken pull request fails in seconds, and a passing one still gets a full check. The [GitHub Actions guide](https://github.com/dblock/frontrun-rb/blob/master/docs/github-actions.md) has other strategies, such as running only the likely tests on pull requests, and parallel runs.
 
@@ -144,6 +159,8 @@ In JavaScript, Frontrun takes V8's precise coverage counts through `node:inspect
 
 In .NET, an MSBuild task instruments your test project's assemblies when you build, and a hook for your test framework records each test's lines and result.
 
+In Java, an agent that Frontrun attaches to the test JVM rewrites your classes with ASM to count the lines that run, and a listener for JUnit Jupiter or TestNG reads the counts after each test.
+
 Changed lines come from `git diff` against the commit of the last recorded run, in the line numbers of that commit. Those are the coordinates of the coverage map, so later edits that move lines around don't matter. A shallow CI checkout is fine, because Frontrun fetches that one commit when it needs it.
 
-Try it in [Ruby](https://github.com/dblock/frontrun-rb), [JavaScript](https://github.com/dblock/frontrun-js), or [.NET](https://github.com/dblock/frontrun-dotnet).
+Try it in [Ruby](https://github.com/dblock/frontrun-rb), [JavaScript](https://github.com/dblock/frontrun-js), [.NET](https://github.com/dblock/frontrun-dotnet), or [Java](https://github.com/dblock/frontrun-java).
