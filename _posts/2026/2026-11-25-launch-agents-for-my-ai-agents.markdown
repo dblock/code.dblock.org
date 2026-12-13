@@ -111,4 +111,22 @@ I made four changes to [update-dependencies.sh](https://github.com/dblock/dotfil
 - The prompt asks for at most 4 subagents at a time and at most 10 projects per run, most recently active first, with the rest listed as deferred.
 - `--max-budget-usd 50` stops the run at an estimated $50.
 
-Let's see what happens next week.
+### December 12
+
+The second sweep took 72 minutes and succeeded, stopping at the 10-project cap. Of the 10 projects it swept, 7 had something to update, and each got a PR (e.g. [dblock/frontrun-rb](https://github.com/dblock/frontrun-rb/pull/20)). I merged five of those by hand and added a `merge` list to [projects.yml](https://github.com/dblock/dotfiles/blob/master/agents/skills/update-dependencies/projects.yml) next to `include` and `exclude`. When a project is on it, the skill merges the base PR, the one with the minor and patch updates, as soon as its checks are green. Stacked major upgrades are never merged, and neither is anything in a project that is not on the list.
+
+```yaml
+merge:
+  - dblock/frontrun-rb
+  - dblock/frontrun-js
+  - slack-ruby/slack-api-ref
+  - jenkinsci/ansicolor-plugin
+```
+
+The skill waits for the checks of the head it pushed, since `gh pr checks --watch` can return the results of an earlier head right after a push. At least one check has to have run, and every check has to be successful, skipped, or neutral. A failed, canceled, pending, or missing check means the PR stays open. Then it runs `gh pr merge --rebase --match-head-commit`, which refuses to merge if the branch moved. It never uses `--admin`, so a branch protection or a required review stops it, and it tells me.
+
+The apps on DigitalOcean deploy on every push, so merging one of those PRs ships it. After a merge the skill finds the deployment and checks that it went `ACTIVE`.
+
+The sweep hit its 10-project cap, so I raised it to 25 projects and doubled the budget to $100.
+
+Let's see what happens next Saturday.
