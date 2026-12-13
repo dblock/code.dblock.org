@@ -1669,6 +1669,8 @@ taggable
 taggablewithcontext
 taggedmodel
 tagsmart
+tailnet
+tailscale
 takeuchi
 tarkovsky's
 tas
@@ -1712,6 +1714,7 @@ timezoneinformation
 timezones
 tl
 tld
+tls
 tmobile
 tmp
 tobi
@@ -1758,6 +1761,7 @@ uber
 ubi
 ucs
 ucslink
+udp
 ui
 uialertview
 uicolor
@@ -1862,6 +1866,7 @@ vmwarevirtualhost
 vnd
 volkswagen
 votable
+vpn
 vps
 vr
 vscode
