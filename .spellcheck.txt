@@ -420,6 +420,7 @@ dev
 devengeers
 devisemailer
 devops
+DevTools
 dfs
 dhh
 dialog's
@@ -914,6 +915,7 @@ kotoshu
 kpi
 kruse
 kuan
+Kubernetes
 kuldell
 l'haire
 l'hebdo
@@ -1685,6 +1687,7 @@ tempelmeyer
 templated
 templating
 testcase
+Testcontainers
 testlanes
 testng
 tetris
@@ -1703,6 +1706,8 @@ tilsammans
 timeframe
 timeframes
 timespan
+TimeStamper
+Timestamper
 timezoneinformation
 timezones
 tl
