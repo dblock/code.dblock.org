@@ -18,12 +18,13 @@ I've spent plenty of time maintaining release instructions, shell scripts, and G
 
 I wanted to treat a release workflow like the rest of the project: write it in code, customize it in code, and test the behavior that matters.
 
-This idea has become a family of libraries: [npm-package-release](https://github.com/dblock/npm-package-release), [ruby-gem-release](https://github.com/dblock/ruby-gem-release), [rust-crate-release](https://github.com/dblock/rust-crate-release), and [nuget-package-release](https://github.com/dblock/nuget-package-release). Each brings the workflow into the language of the project it releases.
+This idea has become a family of libraries: [npm-package-release](https://github.com/dblock/npm-package-release), [ruby-gem-release](https://github.com/dblock/ruby-gem-release), [rust-crate-release](https://github.com/dblock/rust-crate-release), [nuget-package-release](https://github.com/dblock/nuget-package-release), and [swift-package-release](https://github.com/dblock/swift-package-release). Each brings the workflow into the language of the project it releases.
 
 <a href="https://github.com/dblock/npm-package-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/npm-package-release.png" alt="npm-package-release logo" width="100" height="100"></a>
 <a href="https://github.com/dblock/ruby-gem-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/ruby-gem-release.png" alt="ruby-gem-release logo" width="100" height="100"></a>
 <a href="https://github.com/dblock/rust-crate-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/rust-crate-release.png" alt="rust-crate-release logo" width="100" height="100"></a>
 <a href="https://github.com/dblock/nuget-package-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/nuget-package-release.png" alt="nuget-package-release logo" width="100" height="100"></a>
+<a href="https://github.com/dblock/swift-package-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/swift-package-release.png" alt="swift-package-release logo" width="100" height="100"></a>
 
 For example, a project's README on the default branch may describe features that haven't been released yet. [Grape's README](https://github.com/ruby-grape/grape#stable-release) identifies the upcoming version and links to the stable release so users don't confuse the two. After a release, I want the development README to say "You're reading the documentation for the next release, v1.2.3." The README at the release tag should identify the stable version instead.
 
@@ -195,6 +196,24 @@ Assert.Contains("stable release, v1.2.2.", project.RemoteFile("v1.2.2", "README.
 Assert.Contains("next release, v1.2.3.", project.RemoteFile("master", "README.md"));
 ```
 
+## Swift Has No Registry
+
+Swift was the odd one out. npm, RubyGems, crates.io, and nuget.org all want an upload, and each has trusted publishing so a workflow can publish without a stored secret. Swift Package Manager resolves a dependency from a Git tag, so there is nothing to upload and nothing to trust. A release is a tag and a GitHub Release.
+
+[swift-package-release](https://github.com/dblock/swift-package-release) models this as a list of destinations after the tag is pushed, instead of a boolean per service:
+
+```json
+{
+  "versionReferences": [{ "file": "Sources/SwiftPackageRelease/ToolVersion.swift", "pattern": "toolVersion = \"([^\"]+)\"" }],
+  "validate": [["scripts/validate-package"]],
+  "destinations": ["github", "swift-package-index"]
+}
+```
+
+The [Swift Package Index](https://swiftpackageindex.com) isn't a registry either. It lists a repository once and finds new tags by itself, so the `swift-package-index` destination checks where the package stands and asks the index to list it if needed. The first listing is the only step that needs a credential, because a workflow's token can't open an issue on someone else's repository. I didn't want a personal access token in the release environment, so the workflow prints a link that opens the index's form with the package filled in, and `spr index` does the same from a machine where `gh` is signed in. That's how [the first request](https://github.com/SwiftPackageIndex/PackageList/issues/16787) for 0.1.0 was made.
+
+It has no lifecycle hooks yet, so unlike the other four it can't update that README section, and it only rewrites the version references in `spr.json`. It is tested the same way, with real Git against a local bare remote and a fake GitHub.
+
 ## Less Code
 
 These libraries started as release code in individual projects. As I found myself solving the same release problems again, I extracted the common workflow into Ruby, JavaScript, and Rust libraries, then replaced the project-specific code with those shared implementations. These libraries now easily remove 2/3 of the custom release script code and add a ton of validation and release safety. See [eslint-plugin-markdown-preferences-paragraph#19](https://github.com/dblock/eslint-plugin-markdown-preferences-paragraph/pull/19), [eslint-plugin-prose-spellcheck#11](https://github.com/dblock/eslint-plugin-prose-spellcheck/pull/11), [Hashie#653](https://github.com/hashie/hashie/pull/653), and [danger-pr-comment#15](https://github.com/danger/danger-pr-comment/pull/15) for some diffs.
@@ -208,4 +227,5 @@ In addition to these projects using themselves to make their own releases, other
 - [gmail-toggle](https://github.com/dblock/gmail-toggle/blob/master/.github/workflows/release.yml), a Chrome extension, uses npm-package-release to release a zip as a GitHub Release without publishing to npm.
 - [excalc-rs](https://github.com/dblock/excalc-rs/blob/master/.github/workflows/release.yml), [already-tested](https://github.com/dblock/already-tested/blob/master/.github/workflows/release.yml), and [fue-rs](https://github.com/dblock/fue-rs/blob/master/.github/workflows/release.yml) use rust-crate-release.
 - [nuget-package-release](https://github.com/dblock/nuget-package-release/blob/master/.github/workflows/publish.yml) releases itself, three NuGet packages with one tag, using nuget.org trusted publishing.
+- [swift-package-release](https://github.com/dblock/swift-package-release/blob/master/.github/workflows/self-release.yml) released 0.1.0 with itself: a tag and a GitHub Release, with no stored credentials.
 - [frontrun-dotnet](https://github.com/dblock/frontrun-dotnet/blob/master/.github/workflows/publish.yml) is a demo project that publishes its NuGet package with nuget-package-release.
