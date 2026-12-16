@@ -11,7 +11,9 @@ Well, where there's a will, there's a way. We just need a TCP tunnel that can be
 
 ![A coordinator job runs Valkey and opens a Pinggy TCP tunnel, uploads the tunnel's address as a workflow artifact, and the workers download it, connect through the tunnel with an OIDC token, and steal batches.](/images/posts/2026/2026-12-04-work-stealing-on-github-actions-without-a-database/how-it-works.png)
 
-A first job of the workflow starts [Valkey](https://valkey.io) in a container and exposes it through a free [Pinggy](https://pinggy.io) TCP tunnel. It uploads the tunnel's address as a workflow artifact, and the worker jobs download it, prove with a GitHub OIDC token that they belong to the same run, and steal work until the queue is empty. The queue lives exactly as long as the workflow, and there's nothing to host, pay for, or secure.
+A first job of the workflow starts [Valkey](https://valkey.io) in a container and exposes it through a free [Pinggy](https://pinggy.io) TCP tunnel. It uploads the tunnel's address as a workflow artifact, and the worker jobs download it, prove with a GitHub OIDC token that they belong to the same run, and steal work until the queue is empty. The queue lives exactly as long as the workflow, and there's nothing to host or pay for.
+
+A public tunnel needs care, since anyone who finds its address could mark tests as passed. A gate in front of Valkey lets in only the jobs of the run, and the traffic is encrypted with TLS 1.3 and a certificate that the coordinator makes for the run, which the workers trust and nothing else. The tunnel carries ciphertext that it can neither read nor change. The tunnel and the gate are a separate library now, [actions-tunnel](https://github.com/dblock/actions-tunnel), which I wrote about in [Sharing a Database (or Two) Between GitHub Actions Job Runs](/2026/12/13/sharing-a-database-between-github-actions-job-runs.html).
 
 ### Demo
 
@@ -52,7 +54,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-      - uses: dblock/bored-ci/coordinator@v0
+      - uses: dblock/bored-ci/coordinator@30076fa1a7325b656c387360f27fc18bd5057813 # v0.7.0
         with:
           list: tests
 
@@ -67,12 +69,12 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-      - uses: dblock/bored-ci/worker@v0
+      - uses: dblock/bored-ci/worker@30076fa1a7325b656c387360f27fc18bd5057813 # v0.7.0
         with:
           serve: rspec
 ```
 
-Here `list: tests` queues every RSpec example on its own, so the workers share the examples of a slow file, and `serve: rspec` loads the app once in each worker and runs every batch in that process. To queue whole files instead use `list: files`, which needs no Ruby in the coordinator, and to start a new process for each batch use `run: rspec`. Both also take any command of your own, such as `find spec -name '*_spec.rb'` and `bundle exec rspec`.
+The actions are pinned to the commit of a release, with its version in a comment, since a moving tag could change what a job that can mark tests as passed runs. Here `list: tests` queues every RSpec example on its own, so the workers share the examples of a slow file, and `serve: rspec` loads the app once in each worker and runs every batch in that process. To queue whole files instead use `list: files`, which needs no Ruby in the coordinator, and to start a new process for each batch use `run: rspec`. Both also take any command of your own, such as `find spec -name '*_spec.rb'` and `bundle exec rspec`.
 
 ### What It Does
 
@@ -81,6 +83,7 @@ Here `list: tests` queues every RSpec example on its own, so the workers share t
 - Timings are saved in the Actions cache, and later runs restore those of their branch, then of the pull request's base, then of the default branch, and put the slowest files first.
 - Failed tests can be [retried](https://github.com/dblock/bored-ci/blob/main/docs/failures.md) one at a time, and those that then pass are reported as flaky.
 - The tasks of a worker that dies go back to the queue, and a worker exits as soon as the queue is empty rather than waiting for the slowest one.
+- Your own machine can join a run in progress as a [local worker](https://github.com/dblock/bored-ci/blob/main/docs/local-workers.md) with `npx bored-ci work owner/repo`, taking a share of the tests. The run never waits for it, and it helps only the pull requests that you opened, once the coordinator's `allow` lists your login and you prove it with your SSH key.
 - The tunnel can be [Pinggy](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/pinggy.md) or your own [bore](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/bore.md) server.
 - The [CLI](https://github.com/dblock/bored-ci/blob/main/docs/cli.md) writes the workflow with `npx bored-ci init`, previews how the workers would split the tests with `list`, runs the whole thing on your machine with `run`, and summarizes a workflow run with `status`.
 
