@@ -15,6 +15,8 @@ A first job of the workflow starts [Valkey](https://valkey.io) in a container an
 
 A public tunnel needs care, since anyone who finds its address could mark tests as passed. A gate in front of Valkey lets in only the jobs of the run, and the traffic is encrypted with TLS 1.3 and a certificate that the coordinator makes for the run, which the workers trust and nothing else. The tunnel carries ciphertext that it can neither read nor change. The tunnel and the gate are a separate library now, [actions-tunnel](https://github.com/dblock/actions-tunnel), which I wrote about in [Sharing a Database (or Two) Between GitHub Actions Job Runs](/2026/12/13/sharing-a-database-between-github-actions-job-runs.html).
 
+There is also a way with no tunnel at all. With `tunnel: artifacts`, the workers send their calls to the queue as the run's artifacts, which only the jobs of the run can upload, and the coordinator answers the same way. There is no gate, key or certificate to set up, the jobs need no `id-token` permission, and it works in pull requests from forks. A call that waits for an answer takes a few seconds, not a fraction of one, so it suits files that take seconds, not tests that take milliseconds. See the [documentation](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/artifacts.md).
+
 ### Demo
 
 I made a [demo suite](https://github.com/dblock/ci-queue-actions-demo) of 60 tests that take 180 seconds, half of it in one slow file, and ran it six ways. bored-ci on three workers finished the workflow in 1m24s, against 3m18s in one job and 2m53s on three shards of [`parallel_tests-ci`](/2026/11/19/automatic-rspec-sharding-on-github-actions.html).
@@ -33,6 +35,28 @@ I made a [demo suite](https://github.com/dblock/ci-queue-actions-demo) of 60 tes
 Each workflow ran once, so a few seconds either way mean nothing. Three shards barely beat one job, because the shard that gets the slow file runs it alone while the other two sit idle. specbandit steals files, so the worker that takes the slow file still runs it alone, but the other two empty the rest of the queue meanwhile. ci-queue and bored-ci queue single tests instead of files, so three workers share the slow file.
 
 Neither specbandit nor ci-queue can reach a Redis server from a GitHub-hosted runner on their own, so both runs borrow the same trick: a job hosts Valkey behind the tunnel, and the workers find it through an artifact. Their workers waited 11 to 17 seconds for it, and with a Redis server that is always there ci-queue would finish in about 1m21s and specbandit in about 1m58s. That wait is what not running a database costs.
+
+### A Real Project
+
+The demo is mine, so here is a project that isn't. [duel-ruby](https://github.com/sferik/duel-ruby) compares a pull request's performance with the main branch's, and its tests run on CRuby and JRuby, on Linux, macOS, and Windows. JRuby on Windows set how long a pull request waited, at 15 minutes. I opened [a pull request](https://github.com/sferik/duel-ruby/pull/21) that runs each build's tests from a bored-ci queue, with more runners for the slow builds, and its maintainer asked for numbers before deciding. I ran the old workflow, the tunnel, and artifacts three times each, one after the other, and the [numbers](https://github.com/sferik/duel-ruby/pull/21#issuecomment-7796544078) were: 1,033 seconds for the slowest build on the old workflow, 603 through the tunnel, and 559 through artifacts. GitHub had no macOS runners to give me that day, so those runs leave macOS out. The tunnel was a little faster on the short builds, and it needs a tunnel service and the `id-token` permission, so the maintainer chose artifacts and merged it.
+
+Here are single runs on the default branch, [before](https://github.com/sferik/duel-ruby/actions/runs/49584411329) and [after](https://github.com/sferik/duel-ruby/actions/runs/50128065240), with macOS this time:
+
+| Build                 | Before | After   | Change |
+| ---                   | ---:   | ---:    | ---:   |
+| JRuby 10.0 on Windows | 903s   | 683s    | -24%   |
+| JRuby 10.1 on Windows | 831s   | 560s    | -33%   |
+| JRuby 10.0 on Linux   | 820s   | 558s    | -32%   |
+| JRuby 10.1 on Linux   | 790s   | 459s    | -42%   |
+| JRuby 10.1 on macOS   | 777s   | 508s    | -35%   |
+| JRuby 10.0 on macOS   | 741s   | 562s    | -24%   |
+| Ruby 4.0 on macOS     | 488s   | 374s    | -23%   |
+| Ruby 4.0 on Linux     | 434s   | 290s    | -33%   |
+| Ruby 4.0 on Windows   | 597s   | 601s    | +1%    |
+| **Slowest build**     | 903s   | 683s    | -24%   |
+| **Runner time**       | 8,921s | 11,417s | +28%   |
+
+The slowest build is 24% shorter, and the whole workflow went from 903 seconds to 696. The jobs use 28% more runner time, because 22 workers replace 13 jobs. Ruby 4.0 on Windows, which already ran its files in three processes, didn't change, and the coverage job, which needs one process, went from 504 seconds to 545. Each number is a single run, so a few seconds either way mean nothing.
 
 ### How to Use It
 
@@ -84,7 +108,7 @@ The actions are pinned to the commit of a release, with its version in a comment
 - Failed tests can be [retried](https://github.com/dblock/bored-ci/blob/main/docs/failures.md) one at a time, and those that then pass are reported as flaky.
 - The tasks of a worker that dies go back to the queue, and a worker exits as soon as the queue is empty rather than waiting for the slowest one.
 - Your own machine can join a run in progress as a [local worker](https://github.com/dblock/bored-ci/blob/main/docs/local-workers.md) with `npx bored-ci work owner/repo`, taking a share of the tests. The run never waits for it, and it helps only the pull requests that you opened, once the coordinator's `allow` lists your login and you prove it with your SSH key.
-- The tunnel can be [Pinggy](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/pinggy.md) or your own [bore](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/bore.md) server.
+- The tunnel can be [Pinggy](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/pinggy.md) or your own [bore](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/bore.md) server, or [none, through the run's artifacts](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/artifacts.md).
 - The [CLI](https://github.com/dblock/bored-ci/blob/main/docs/cli.md) writes the workflow with `npx bored-ci init`, previews how the workers would split the tests with `list`, runs the whole thing on your machine with `run`, and summarizes a workflow run with `status`.
 
 The queue itself costs little. I added a benchmark that runs 60 one-second tasks on three workers in CI and reports where the time goes. It showed the coordinator starting Valkey and then the tunnel, one after the other, for about 12 seconds while the workers waited. Starting them at the same time and pulling a smaller Valkey image got that down to about 5 seconds.
