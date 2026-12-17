@@ -15,7 +15,7 @@ A first job of the workflow starts [Valkey](https://valkey.io) in a container an
 
 A public tunnel needs care, since anyone who finds its address could mark tests as passed. A gate in front of Valkey lets in only the jobs of the run, and the traffic is encrypted with TLS 1.3 and a certificate that the coordinator makes for the run, which the workers trust and nothing else. The tunnel carries ciphertext that it can neither read nor change. The tunnel and the gate are a separate library now, [actions-tunnel](https://github.com/dblock/actions-tunnel), which I wrote about in [Sharing a Database (or Two) Between GitHub Actions Job Runs](/2026/12/13/sharing-a-database-between-github-actions-job-runs.html).
 
-With `tunnel: artifacts` there is no tunnel at all: the workers talk to the queue through the run's artifacts, with no `id-token` permission, in pull requests from forks too, at a few seconds a call. See the [documentation](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/artifacts.md).
+Since version 0.8.0, `tunnel: artifacts` adds the ability for workers to talk to the queue through the run's artifacts, with no tunnel and no `id-token` permission, in pull requests from forks too, at a few seconds a call. See the [documentation](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/artifacts.md).
 
 ### Demo
 
