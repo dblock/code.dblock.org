@@ -339,7 +339,6 @@ crontab
 crossy
 crowdsourcing
 crowdtap
-cruby
 cruisecontrol
 crypto
 cryptographic
