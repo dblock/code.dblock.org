@@ -15,7 +15,7 @@ A first job of the workflow starts [Valkey](https://valkey.io) in a container an
 
 A public tunnel needs care, since anyone who finds its address could mark tests as passed. A gate in front of Valkey lets in only the jobs of the run, and the traffic is encrypted with TLS 1.3 and a certificate that the coordinator makes for the run, which the workers trust and nothing else. The tunnel carries ciphertext that it can neither read nor change. The tunnel and the gate are a separate library now, [actions-tunnel](https://github.com/dblock/actions-tunnel), which I wrote about in [Sharing a Database (or Two) Between GitHub Actions Job Runs](/2026/12/13/sharing-a-database-between-github-actions-job-runs.html).
 
-There is also a way with no tunnel at all. With `tunnel: artifacts`, the workers send their calls to the queue as the run's artifacts, which only the jobs of the run can upload, and the coordinator answers the same way. There is no gate, key or certificate to set up, the jobs need no `id-token` permission, and it works in pull requests from forks. A call that waits for an answer takes a few seconds, not a fraction of one, so it suits files that take seconds, not tests that take milliseconds. See the [documentation](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/artifacts.md).
+With `tunnel: artifacts` there is no tunnel at all: the workers talk to the queue through the run's artifacts, with no `id-token` permission, in pull requests from forks too, at a few seconds a call. See the [documentation](https://github.com/dblock/bored-ci/blob/main/docs/tunnels/artifacts.md).
 
 ### Demo
 
@@ -38,25 +38,7 @@ Neither specbandit nor ci-queue can reach a Redis server from a GitHub-hosted ru
 
 ### A Real Project
 
-The demo is mine, so here is a project that isn't. [duel-ruby](https://github.com/sferik/duel-ruby) compares a pull request's performance with the main branch's, and its tests run on CRuby and JRuby, on Linux, macOS, and Windows. JRuby on Windows set how long a pull request waited, at 15 minutes. I opened [a pull request](https://github.com/sferik/duel-ruby/pull/21) that runs each build's tests from a bored-ci queue, with more runners for the slow builds, and its maintainer asked for numbers before deciding. I ran the old workflow, the tunnel, and artifacts three times each, one after the other, and the [numbers](https://github.com/sferik/duel-ruby/pull/21#issuecomment-7796544078) were: 1,033 seconds for the slowest build on the old workflow, 603 through the tunnel, and 559 through artifacts. GitHub had no macOS runners to give me that day, so those runs leave macOS out. The tunnel was a little faster on the short builds, and it needs a tunnel service and the `id-token` permission, so the maintainer chose artifacts and merged it.
-
-Here are single runs on the default branch, [before](https://github.com/sferik/duel-ruby/actions/runs/49584411329) and [after](https://github.com/sferik/duel-ruby/actions/runs/50128065240), with macOS this time:
-
-| Build                 | Before | After   | Change |
-| ---                   | ---:   | ---:    | ---:   |
-| JRuby 10.0 on Windows | 903s   | 683s    | -24%   |
-| JRuby 10.1 on Windows | 831s   | 560s    | -33%   |
-| JRuby 10.0 on Linux   | 820s   | 558s    | -32%   |
-| JRuby 10.1 on Linux   | 790s   | 459s    | -42%   |
-| JRuby 10.1 on macOS   | 777s   | 508s    | -35%   |
-| JRuby 10.0 on macOS   | 741s   | 562s    | -24%   |
-| Ruby 4.0 on macOS     | 488s   | 374s    | -23%   |
-| Ruby 4.0 on Linux     | 434s   | 290s    | -33%   |
-| Ruby 4.0 on Windows   | 597s   | 601s    | +1%    |
-| **Slowest build**     | 903s   | 683s    | -24%   |
-| **Runner time**       | 8,921s | 11,417s | +28%   |
-
-The slowest build is 24% shorter, and the whole workflow went from 903 seconds to 696. The jobs use 28% more runner time, because 22 workers replace 13 jobs. Ruby 4.0 on Windows, which already ran its files in three processes, didn't change, and the coverage job, which needs one process, went from 504 seconds to 545. Each number is a single run, so a few seconds either way mean nothing.
+[duel-ruby](https://github.com/sferik/duel-ruby) now runs its tests from a bored-ci queue through the run's artifacts ([#21](https://github.com/sferik/duel-ruby/pull/21)). Its slowest build, JRuby on Windows, went from 15 minutes to 11, and the whole workflow from 903 to 696 seconds ([before](https://github.com/sferik/duel-ruby/actions/runs/49584411329), [after](https://github.com/sferik/duel-ruby/actions/runs/50128065240)), for 28% more runner time.
 
 ### How to Use It
 
