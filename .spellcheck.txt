@@ -897,6 +897,7 @@ kerievsky
 kevlin
 keybase
 keychain
+keyframes
 kibana
 kickstarter
 kies
@@ -1451,6 +1452,7 @@ rubocop
 rubyconf
 rubygems
 rubyist
+ruleset
 runcommandinguest
 runnable
 runprograminguest
@@ -1650,6 +1652,7 @@ superrare
 supervisord
 sur
 svet
+svg
 svm
 svn
 svnrev
