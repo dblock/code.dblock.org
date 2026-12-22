@@ -16,9 +16,7 @@ Test your release code.
 
 I've spent plenty of time maintaining release instructions, shell scripts, and GitHub Actions YAML. They automate the work, but the interesting logic tends to be spread across commands that are hard to exercise without actually making a release.
 
-I wanted to treat a release workflow like the rest of the project: write it in code, customize it in code, and test the behavior that matters.
-
-This idea has become a family of libraries: [npm-package-release](https://github.com/dblock/npm-package-release), [ruby-gem-release](https://github.com/dblock/ruby-gem-release), [rust-crate-release](https://github.com/dblock/rust-crate-release), [nuget-package-release](https://github.com/dblock/nuget-package-release), and [swift-package-release](https://github.com/dblock/swift-package-release). Each brings the workflow into the language of the project it releases.
+This idea has become a family of libraries: [npm-package-release](https://github.com/dblock/npm-package-release), [ruby-gem-release](https://github.com/dblock/ruby-gem-release), [rust-crate-release](https://github.com/dblock/rust-crate-release), [nuget-package-release](https://github.com/dblock/nuget-package-release), and [swift-package-release](https://github.com/dblock/swift-package-release). Each brings the workflow into the language of the project it releases and [share a set of common features](https://github.com/dblock/releases-as-code).
 
 <a href="https://github.com/dblock/npm-package-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/npm-package-release.png" alt="npm-package-release logo" width="100" height="100"></a>
 <a href="https://github.com/dblock/ruby-gem-release"><img src="/images/posts/2026/2026-11-12-releases-as-code/ruby-gem-release.png" alt="ruby-gem-release logo" width="100" height="100"></a>
