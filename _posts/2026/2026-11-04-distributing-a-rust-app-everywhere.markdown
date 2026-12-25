@@ -329,7 +329,7 @@ The `contents: write` permission is required to upload a release asset. Cache th
 
 ## Add a Homebrew Formula
 
-Create [`Formula/excalc.rb`](https://github.com/dblock/excalc-rs/blob/master/Formula/excalc.rb) in the same repository.
+Create [`Formula/excalc.rb`](https://github.com/dblock/excalc-rs/blob/2e9236090c3e8085d7976c2d04c297162a46cf55/Formula/excalc.rb) in the same repository.
 
 ```ruby
 class Excalc < Formula
@@ -362,7 +362,7 @@ Wait until crates.io publishing, portable archives, and the MSI have all succeed
 
 The [complete release workflow](https://github.com/dblock/excalc-rs/blob/master/.github/workflows/release.yml) contains the checkout, checksum replacement, validation, and commit steps. Its Homebrew job depends on successful publishing and artifact jobs, and uses `contents: write` with the built-in `GITHUB_TOKEN`; no additional credential is required. Commits made with that token do not trigger another set of workflows, so audit, install, and test the formula before pushing. A concurrency group prevents two releases from updating the formula simultaneously.
 
-Also validate the formula on ordinary changes in [`.github/workflows/homebrew.yml`](https://github.com/dblock/excalc-rs/blob/master/.github/workflows/homebrew.yml).
+Also validate the formula on ordinary changes in [`.github/workflows/homebrew.yml`](https://github.com/dblock/excalc-rs/blob/880a6124f75f74c4681622bfc30ec8a313c52c83/.github/workflows/homebrew.yml).
 
 Users install from the repository-backed tap with:
 

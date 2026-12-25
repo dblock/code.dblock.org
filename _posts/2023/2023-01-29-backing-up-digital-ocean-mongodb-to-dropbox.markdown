@@ -10,7 +10,7 @@ I first [tried to build a DigitalOcean app function](https://github.com/dblock/d
 
 I tried [simplebackups](https://simplebackups.com/?via=dblock), and found the UX somewhat to be desired and that it was too expensive for the service it provided. In theory, it could connect to DO in a single click, and set everything up, but in practice the UX didn't always work, I had to manually allow-list a bunch of IPs, saw cryptic error messages in failing backups, etc. A serverless simple backup with your own storage costs $29/mo, which is too steep for my needs of 1 single database backup that is stored offsite. I'd just be paying for a daily cron, worth no more than $5 to me.
 
-Finally, I settled on a cron and [a script](https://github.com/dblock/dotfiles/blob/master/bash/bin/mongodb-dump) to run on my mac. The script has some nice features, such as storing credentials in the keychain that I reuse in a lot of such scripts.
+Finally, I settled on a cron and [a script](https://github.com/dblock/dotfiles/blob/4041b685f818ed9e3b700e918cc066e99e32a7b3/bash/bin/mongodb-dump) to run on my mac. The script has some nice features, such as storing credentials in the keychain that I reuse in a lot of such scripts.
 
 ```bash
 AUTH=$(security find-generic-password -s $URI -w)
