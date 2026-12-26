@@ -130,3 +130,32 @@ The apps on DigitalOcean deploy on every push, so merging one of those PRs ships
 The sweep hit its 10-project cap, so I raised it to 25 projects and doubled the budget to $100.
 
 Let's see what happens next Saturday.
+
+### December 19
+
+The third sweep took 12 minutes, cost $1.16, exited with a success status, and did nothing. The 1Password SSH agent refused to sign anything at 3:00 in the morning, so Claude couldn't fetch from GitHub, gave up after 6 projects, and wrote me a polite report about it.
+
+The script now runs `ssh -T git@github.com` first, and when that fails, [github-ssh-fallback](https://github.com/dblock/dotfiles/blob/master/bash/bin/github-ssh-fallback) makes git use HTTPS with the `gh` login for that run.
+
+The success status was the bigger problem, because Claude exits with 0 when it reports that it couldn't do the work. The sweep now appends a line for each project to a `history.tsv` with its result, one of `updated`, `current`, `failed`, or `blocked`, and the script shows the alert when no project was updated or current.
+
+The history also fixed the order. Starting with the most recently active projects meant that the same 25 would get swept every week, and the other 129 never. The sweep now starts with the projects that have waited the longest.
+
+### December 26
+
+The fourth sweep went through all 25 projects in 59 minutes for $11.20. It updated 18, found nothing to do in 6, got blocked on 1, and merged 5 PRs by itself, 4 of which deployed. It ran into a few problems:
+
+- Two PRs were in temporary private forks that GitHub creates for security advisories. They don't run CI, and GitHub's API doesn't mark them as forks. The skill now recognizes them by name and stays out.
+- Two PRs upgraded development tools to versions that don't work with the oldest Ruby that project tests with. The skill now checks that before it creates a branch.
+- The sweep skipped 36 projects because their local checkouts had uncommitted changes.
+
+At least 11 of those 36 were the sweep's own doing. When it hit my token limit on December 5, it left half-finished updates behind in one checkout after another. A small script, [checkout.sh](https://github.com/dblock/dotfiles/blob/master/agents/skills/update-dependencies/checkout.sh), now cleans up. The sweep records every checkout that was clean when it started, and when it's done, the script saves anything unfinished as a patch and switches back to the default branch.
+
+```bash
+checkout.sh start ~/source/slack-gamebot master
+checkout.sh finish ~/source/slack-gamebot
+```
+
+An agent that ran out of tokens can't clean up after itself, so [update-dependencies.sh](https://github.com/dblock/dotfiles/blob/master/scripts/osx/update-dependencies.sh) also runs `checkout.sh finish --all` after Claude exits. Projects skipped for uncommitted changes two sweeps in a row are now listed in the report as stuck.
+
+I also added 5 more projects to the `merge` list. There's now a second sweep on Sundays that [speeds up slow CI](/2026/12/25/sweeping-weekly-for-slow-github-actions-ci.html).
