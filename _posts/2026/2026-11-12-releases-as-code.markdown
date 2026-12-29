@@ -216,6 +216,8 @@ It has no lifecycle hooks yet, so unlike the other four it can't update that REA
 
 These libraries started as release code in individual projects. As I found myself solving the same release problems again, I extracted the common workflow into Ruby, JavaScript, and Rust libraries, then replaced the project-specific code with those shared implementations. These libraries now easily remove 2/3 of the custom release script code and add a ton of validation and release safety. See [eslint-plugin-markdown-preferences-paragraph#19](https://github.com/dblock/eslint-plugin-markdown-preferences-paragraph/pull/19), [eslint-plugin-prose-spellcheck#11](https://github.com/dblock/eslint-plugin-prose-spellcheck/pull/11), [Hashie#653](https://github.com/hashie/hashie/pull/653), and [danger-pr-comment#15](https://github.com/danger/danger-pr-comment/pull/15) for some diffs.
 
+Having a reliable release machine is now critical given the large amount of security vulnerabilities being reported and fixed. For example, using ruby-gem-release, Grape [released a zillion versions in a day](https://github.com/ruby-grape/grape/issues/3249) (actually 20 in six days, including 14 security fixes).
+
 ## Projects Adopting "Releases as Code"
 
 In addition to these projects using themselves to make their own releases, other projects are adopting this approach:
