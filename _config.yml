@@ -12,6 +12,12 @@ plugins:
   - jekyll-md
   - jekyll-og-image
   - jekyll-ruby-link-checker
+  - jekyll-subscribe
+# The email subscription form at the end of each post, see https://github.com/Tokesh/subscribe.
+# It isn't rendered until url points at a running subscribe service.
+subscribe:
+  url:
+  site: blog
 link_checker:
   cache:
     file: .cache/link-checker.json
