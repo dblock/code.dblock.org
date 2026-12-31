@@ -337,6 +337,34 @@ footer #donate {
 	clear: both;
 	font-size: 80%;
 }
+// The email subscription form from jekyll-subscribe, at the end of each post.
+.subscribe-form {
+	margin: 1.5em 0;
+}
+.subscribe-form__title {
+	margin: 0 0 .5em;
+	font-family: $heading-font;
+	font-weight: 700;
+}
+.subscribe-form__fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5em;
+}
+.subscribe-form__email {
+	flex: 1 1 14em;
+	margin: 0;
+}
+.subscribe-form__button {
+	@extend .btn;
+	margin: 0;
+	cursor: pointer;
+}
+.subscribe-form__note {
+	margin: .5em 0 0;
+	font-size: 80%;
+	color: lighten($textcolor, 30);
+}
 .article-author-side,
 .article-author-bottom {
 	h3 {
