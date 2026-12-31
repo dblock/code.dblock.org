@@ -476,6 +476,7 @@ doxygen's
 dpapi
 dpapi's
 dr
+drawingwithrussians
 droit
 dropboxd
 dropdown
@@ -1469,6 +1470,7 @@ saas
 sadstory
 sakar
 saltz
+samsonjs
 san
 saraswati
 sarcilav
